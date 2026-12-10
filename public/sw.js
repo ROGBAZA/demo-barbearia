@@ -26,7 +26,7 @@ self.addEventListener('push', function (event) {
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
             let pageAlerted = false;
             for (const client of clientList) {
-                if (client.url.includes('fila-posicao')) {
+                if (client.url.includes('posicao-fila')) {
                    console.log("📡 Pingando aba ativa para soar o alarme...");
                    client.postMessage({ type: 'FIRE_ALARM', data: data });
                    pageAlerted = true;
@@ -74,7 +74,7 @@ self.addEventListener('notificationclick', function (event) {
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
             for (const client of clientList) {
-                if (client.url.includes('fila-posicao') && 'focus' in client) {
+                if (client.url.includes('posicao-fila') && 'focus' in client) {
                     return client.focus();
                 }
             }

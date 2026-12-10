@@ -104,7 +104,7 @@ export default function SuperAdminDashboard() {
             // Carregar estatísticas
             const { data: statsData, error: statsError } = await supabase.rpc('get_super_admin_stats');
             if (statsError) throw statsError;
-            setStats(statsData);
+            setStats(statsData as unknown as Stats);
 
             // Carregar lista de tenants
             const { data: tenantsData, error: tenantsError } = await supabase

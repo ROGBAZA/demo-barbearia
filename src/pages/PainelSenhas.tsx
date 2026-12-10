@@ -38,7 +38,7 @@ export default function PainelSenhas() {
                 .order('numero_senha', { ascending: true });
 
             if (error) throw error;
-            return data as FilaEntry[];
+            return data as unknown as FilaEntry[];
         },
         enabled: !!tenant?.id,
         refetchInterval: 3000 // Atualiza a cada 3 segundos

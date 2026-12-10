@@ -61,7 +61,7 @@ export default function Relatorios() {
 
     // 1. RECEITA TOTAL
     const receitaTotal = agendamentosConcluidos.reduce(
-        (sum, ag) => sum + (ag.valor_final || 0),
+        (sum, ag) => sum + Number(ag.valor_cobrado ?? ag.servico?.preco ?? 0),
         0
     );
 
@@ -84,9 +84,12 @@ export default function Relatorios() {
             const agendamentosBarbeiro = agendamentosConcluidos.filter(
                 (ag) => ag.funcionario_id === barbeiro.id
             );
-            const receita = agendamentosBarbeiro.reduce((sum, ag) => sum + (ag.valor_final || 0), 0);
+            const receita = agendamentosBarbeiro.reduce(
+                (sum, ag) => sum + Number(ag.valor_cobrado ?? ag.servico?.preco ?? 0),
+                0
+            );
             const comissao = agendamentosBarbeiro.reduce(
-                (sum, ag) => sum + (ag.comissao_calculada || 0),
+                (sum, ag) => sum + Number(ag.comissao_funcionario ?? 0),
                 0
             );
             return {
@@ -100,8 +103,8 @@ export default function Relatorios() {
 
     // 4. AGENDAMENTOS POR DIA
     const agendamentosPorDia = eachDayOfInterval({
-        start: new Date(dataInicio),
-        end: new Date(dataFim),
+        start: parseISO(dataInicio),
+        end: parseISO(dataFim),
     }).map((dia) => {
         const dataStr = format(dia, 'yyyy-MM-dd');
         const count = agendamentosFiltrados.filter(
@@ -133,9 +136,9 @@ export default function Relatorios() {
         const rows = agendamentosFiltrados.map((ag) => [
             format(new Date(ag.data_hora), 'dd/MM/yyyy HH:mm'),
             ag.cliente?.nome || 'N/A',
-            ag.funcionario?.nome || 'N/A',
+            ag.funcionarios?.nome || ag.funcionario || 'N/A',
             ag.servico?.nome || 'N/A',
-            `R$ ${(ag.valor_final || 0).toFixed(2)}`,
+            `R$ ${Number(ag.valor_cobrado ?? ag.servico?.preco ?? 0).toFixed(2)}`,
             ag.status,
         ]);
 

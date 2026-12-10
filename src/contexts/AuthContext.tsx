@@ -30,7 +30,7 @@ interface AuthContextType {
   userRole: string | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
-  signUp: (email: string, password: string, userData: { nome: string; cargo: string; telefone?: string }) => Promise<{ error: any }>;
+  signUp: (email: string, password: string, userData: { nome: string; cargo: string; telefone?: string; tenantId?: string }) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: any }>;
   isAdmin: boolean;

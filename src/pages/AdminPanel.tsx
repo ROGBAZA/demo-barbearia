@@ -38,12 +38,13 @@ import {
   CheckCircle
 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { useTenant } from '@/contexts/TenantContext';
 
 interface Funcionario {
   id: string;
   nome: string;
   email: string;
-  cargo: string;
+  cargo: 'barbeiro' | 'recepcao' | 'auxiliar' | 'gerente';
   nivel_acesso: 'funcionario' | 'administrador' | 'recepcionista';
   ativo: boolean;
   user_id?: string | null;
@@ -70,7 +71,7 @@ export default function AdminPanel() {
     email: '',
     password: '',
     confirmPassword: '',
-    cargo: 'barbeiro',
+    cargo: 'barbeiro' as 'barbeiro' | 'recepcao' | 'auxiliar' | 'gerente',
     nivel_acesso: 'funcionario' as 'funcionario' | 'administrador' | 'recepcionista',
     tipo_comissao: 'percentual' as 'percentual' | 'valor_fixo',
     valor_comissao: 10,
@@ -109,14 +110,17 @@ export default function AdminPanel() {
     queryKey: ['audit-logs', tenant?.id],
     queryFn: async () => {
       if (!tenant?.id) return [];
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('audit_logs')
         .select('*')
-        .eq('tenant_id', tenant.id)
+        .contains('details', { tenant_id: tenant.id })
         .order('created_at', { ascending: false })
         .limit(50);
 
-      if (error) throw error;
+      if (error) {
+        console.warn('Erro ao buscar audit_logs:', error);
+        return [];
+      }
       return data || [];
     },
     enabled: isAdmin && !!tenant?.id,
@@ -154,6 +158,10 @@ export default function AdminPanel() {
         throw new Error('As senhas não coincidem');
       }
 
+      if (!tenant?.id) {
+        throw new Error('Barbearia não identificada.');
+      }
+
       // Criar usuário via Edge Function (mais seguro e evita 403 no frontend)
       const { data: authData, error: authError } = await supabase.functions.invoke('admin-create-user', {
         body: {
@@ -161,7 +169,8 @@ export default function AdminPanel() {
           password: formData.password,
           nome: formData.nome,
           cargo: formData.cargo,
-          nivel_acesso: formData.nivel_acesso
+          nivel_acesso: formData.nivel_acesso,
+          tenant_id: tenant.id
         }
       });
 
@@ -195,12 +204,13 @@ export default function AdminPanel() {
       if (funcError) throw funcError;
 
       // Log de auditoria
-      await supabase
+      await (supabase as any)
         .from('audit_logs')
         .insert({
           action: 'CREATE_FUNCIONARIO',
           target_user_id: authData.user.id,
           details: {
+            tenant_id: tenant.id,
             nome: formData.nome,
             email: formData.email,
             cargo: formData.cargo,
@@ -260,12 +270,13 @@ export default function AdminPanel() {
       if (error) throw error;
 
       // Log de auditoria
-      await supabase
+      await (supabase as any)
         .from('audit_logs')
         .insert({
           action: 'UPDATE_FUNCIONARIO',
           target_user_id: selectedFuncionario.user_id,
           details: {
+            tenant_id: tenant?.id,
             old_data: selectedFuncionario,
             new_data: formData
           }
@@ -306,12 +317,13 @@ export default function AdminPanel() {
       if (error) throw error;
 
       // Log de auditoria
-      await supabase
+      await (supabase as any)
         .from('audit_logs')
         .insert({
           action: 'DEACTIVATE_FUNCIONARIO',
           target_user_id: funcionario.user_id,
           details: {
+            tenant_id: tenant?.id,
             nome: funcionario.nome,
             email: funcionario.email
           }
@@ -339,6 +351,7 @@ export default function AdminPanel() {
       nome: funcionario.nome,
       email: funcionario.email,
       password: '',
+      confirmPassword: '',
       cargo: funcionario.cargo,
       nivel_acesso: funcionario.nivel_acesso,
       tipo_comissao: funcionario.tipo_comissao || 'percentual',

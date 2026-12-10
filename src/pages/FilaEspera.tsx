@@ -150,7 +150,7 @@ export default function FilaEspera() {
     if (audioRef.current) { audioRef.current.currentTime = 0; audioRef.current.play(); }
     if ("vibrate" in navigator) { navigator.vibrate([500, 200, 500, 200, 800]); }
     if ("Notification" in window && Notification.permission === "granted") {
-      new Notification("🔔 CLIENTE NA FILA!", { body: `${clientName || 'Um cliente'} foi chamado!`, renotify: true, tag: "fila-espera" });
+      new Notification("🔔 CLIENTE NA FILA!", { body: `${clientName || 'Um cliente'} foi chamado!`, renotify: true, tag: "fila-espera" } as NotificationOptions);
     }
   };
 

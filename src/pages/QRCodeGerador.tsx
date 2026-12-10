@@ -1,9 +1,8 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QRCodeSVG } from "qrcode.react";
 import { Printer, QrCode, Copy, Check, ExternalLink } from "lucide-react";
-import route66Logo from "@/assets/route66-logo.png";
 import { useToast } from "@/hooks/use-toast";
 
 import { useTenant } from "@/contexts/TenantContext";
@@ -14,16 +13,6 @@ export default function QRCodeGerador() {
 
     const handlePrint = () => {
         window.print();
-    };
-
-    const copyToClipboard = async (text: string, type: string) => {
-        try {
-            await navigator.clipboard.writeText(text);
-            const { toast } = await import("@/hooks/use-toast").then(m => ({ toast: m.useToast().toast })); // Dynamic import to avoid hook rules issue if outside component or just use existing hook if available
-            // Actually I should use the hook at top level
-        } catch (err) {
-            console.error('Failed to copy: ', err);
-        }
     };
 
     const { toast } = useToast();

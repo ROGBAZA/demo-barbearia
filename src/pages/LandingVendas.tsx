@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRef } from 'react';
+import barbershopHero from '@/assets/barbershop-hero.jpg';
 
 export default function LandingVendas() {
     const containerRef = useRef(null);
@@ -40,7 +41,7 @@ export default function LandingVendas() {
             icon: <Cpu className="w-10 h-10 text-primary" />,
             title: "IA de Gestão Neural",
             desc: "Algoritmos que prevêem horários premium e otimizam sua agenda automaticamente.",
-            img: "https://images.unsplash.com/photo-1599351431247-f10b21ce53e2?q=80&w=1888&auto=format&fit=crop"
+            img: barbershopHero
         },
         {
             icon: <Smartphone className="w-10 h-10 text-primary" />,
@@ -54,6 +55,13 @@ export default function LandingVendas() {
             desc: "Seu cliente acompanha a posição em tempo real com QR Code e alertas.",
             img: "https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?q=80&w=2070&auto=format&fit=crop"
         }
+    ];
+
+    const stats = [
+        { value: "+300%", label: "Eficiência Operacional" },
+        { value: "24/7", label: "Agendamento Online" },
+        { value: "0s", label: "Fila Perdida" },
+        { value: "100%", label: "Multi-Tenant" }
     ];
 
     return (
@@ -214,7 +222,7 @@ export default function LandingVendas() {
                                 className="w-full aspect-[4/5] rounded-[4rem] bg-zinc-900 border border-white/10 relative overflow-hidden shadow-[0_50px_100px_rgba(0,0,0,0.8)]"
                             >
                                 <img
-                                    src="https://images.unsplash.com/photo-1599351431247-f10b21ce53e2?q=80&w=1888&auto=format&fit=crop"
+                                    src={barbershopHero}
                                     alt="Elite Barber"
                                     className="w-full h-full object-cover grayscale brightness-50"
                                 />

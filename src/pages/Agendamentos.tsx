@@ -138,7 +138,7 @@ export default function Agendamentos() {
     funcionario_id: "",
     data_hora: "",
     observacoes: "",
-    status: "agendado" as const
+    status: "agendado" as 'agendado' | 'concluido' | 'cancelado' | 'chamado'
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 

@@ -65,7 +65,7 @@ export function ChatBot() {
       Horário: ${config?.horario_abertura || '08:00'} às ${config?.horario_fechamento || '19:00'}.
       Endereço: ${config?.endereco || 'Não informado'}.
       WhatsApp: ${config?.telefone || 'Não informado'}.
-      Página de agendamento: https://client.route66.com/t/${tenant?.slug}/agendar
+      Página de agendamento: ${window.location.origin}${tenant?.slug ? `/t/${tenant.slug}/agendar` : '/agendar'}
       
       Serviços disponíveis:
       ${servicos?.map(s => `- ${s.nome}: R$ ${s.preco}`).join('\n') || 'Consulte nossos barbeiros.'}

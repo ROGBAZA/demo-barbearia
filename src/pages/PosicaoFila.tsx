@@ -132,7 +132,7 @@ export default function PosicaoFila() {
         console.log("💾 Salvando assinatura para ID:", effectiveId);
         const { error } = await supabase
           .from('fila_espera')
-          .update({ push_subscription: JSON.parse(JSON.stringify(subscription)) })
+          .update({ push_subscription: JSON.parse(JSON.stringify(subscription)) } as any)
           .eq('id', effectiveId);
 
         if (error) {
@@ -196,7 +196,7 @@ export default function PosicaoFila() {
             icon: "/favicon.ico",
             tag: "welcome",
             vibrate: [500, 200, 500]
-          });
+          } as NotificationOptions);
         }
       }
     } catch (err) {
@@ -360,7 +360,7 @@ export default function PosicaoFila() {
           vibrate: [1000, 200, 1000, 200, 1000, 200, 1000, 200, 1000],
           timestamp: Date.now(),
           data: { url: window.location.href }
-        });
+        } as NotificationOptions);
       });
     }
   };

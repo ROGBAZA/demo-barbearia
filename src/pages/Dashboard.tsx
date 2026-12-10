@@ -66,7 +66,7 @@ const itemVariants = {
     opacity: 1,
     transition: {
       duration: 0.5,
-      ease: "easeOut"
+      ease: "easeOut" as const
     }
   }
 };
@@ -163,7 +163,7 @@ export default function Dashboard() {
     }
   };
 
-  const handleStatusUpdate = async (id: string, status: string) => {
+  const handleStatusUpdate = async (id: string, status: 'aguardando' | 'em_atendimento' | 'atendido' | 'cancelado' | 'chamado') => {
     try {
       const { error } = await supabase
         .from('fila_espera')

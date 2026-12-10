@@ -26,12 +26,15 @@ export interface Agendamento {
   cliente_id: string;
   servico_id: string;
   funcionario_id?: string;
-  funcionario: string;
+  funcionario?: string | null;
   data_hora: string;
   status: 'agendado' | 'concluido' | 'cancelado' | 'chamado';
   observacoes?: string;
   comissao_funcionario?: number;
   valor_liquido?: number;
+  valor_cobrado?: number;
+  forma_pagamento?: string;
+  metodo_pagamento?: string;
   created_at: string;
   updated_at: string;
   cliente?: {
@@ -70,7 +73,8 @@ export interface Configuracao {
   dias_funcionamento: number[];
   logo_url?: string;
   banner_url?: string;
-  updated_at: string;
+  fonte_primaria?: string;
+  updated_at?: string;
 }
 
 export interface FilaEsperaEntry {
@@ -78,8 +82,11 @@ export interface FilaEsperaEntry {
   cliente_id?: string | null;
   nome: string;
   telefone?: string | null;
+  email?: string | null;
   servico_descricao?: string | null;
   observacoes?: string | null;
+  numero_senha?: number | null;
+  push_subscription?: any;
   status: 'aguardando' | 'em_atendimento' | 'atendido' | 'cancelado' | 'chamado';
   chegada_em: string;
   created_at: string;
@@ -112,6 +119,7 @@ export interface AssinaturaCliente {
 }
 
 import { useTenant, Tenant } from "@/contexts/TenantContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 // Clientes hooks
 export function useClientes() {
@@ -620,14 +628,12 @@ export function useGetOrCreateClientPublic() {
 
 export function useAgendamentos(filters?: any) {
   const { tenant } = useTenant();
-  const { user, userRole } = useAuth();
+  const { userRole, funcionario } = useAuth();
 
   return useQuery({
-    queryKey: ['agendamentos', tenant?.id, filters],
+    queryKey: ['agendamentos', tenant?.id, userRole, funcionario?.id, filters],
     queryFn: async () => {
       if (!tenant?.id) return [];
-
-      const userId = user?.id;
 
       let query = supabase
         .from('agendamentos')
@@ -654,8 +660,8 @@ export function useAgendamentos(filters?: any) {
         `)
         .eq('tenant_id', tenant.id);
 
-      if (userId && userRole === 'funcionario') {
-        query = query.eq('funcionario_id', userId);
+      if (funcionario?.id && userRole === 'funcionario') {
+        query = query.eq('funcionario_id', funcionario.id);
       }
 
       query = query.order('data_hora', { ascending: false });
@@ -1193,6 +1199,7 @@ export function useRelatorios(dataInicio: string, dataFim: string) {
           funcionarios!agendamentos_funcionario_id_fkey(
             id,
             nome,
+            cargo,
             tipo_comissao,
             valor_comissao
           )
@@ -1231,7 +1238,7 @@ export function useRelatorios(dataInicio: string, dataFim: string) {
 
       // Processa os agendamentos para calcular valores
       const processados = (agendamentos || []).map(agendamento => {
-        const servico = agendamento.servicos || { preco: 0, duracao_minutos: 0 };
+        const servico = agendamento.servicos || { nome: 'Não identificado', preco: 0, duracao_minutos: 0 };
         const funcionario = agendamento.funcionarios || null;
 
         let comissao = 0;
@@ -1476,7 +1483,7 @@ export function useVincularPlano() {
   const { tenant } = useTenant();
 
   return useMutation({
-    mutationFn: async ({ cliente_id, plano_id, cortes_iniciais, barbas_iniciais, dataInicio }: { cliente_id: string, plano_id: string, cortes_iniciais: number, barbas_iniciais: number, dataInicio: string }) => {
+    mutationFn: async ({ cliente_id, plano_id, cortes_iniciais, barbas_iniciais, dataInicio }: { cliente_id: string, plano_id: string, cortes_iniciais: number, barbas_iniciais: number, dataInicio?: string }) => {
       const proximaRenovacao = new Date();
       proximaRenovacao.setMonth(proximaRenovacao.getMonth() + 1);
 
@@ -1488,7 +1495,7 @@ export function useVincularPlano() {
         status: 'ativo',
         cortes_restantes: Number(cortes_iniciais),
         barbas_restantes: Number(barbas_iniciais),
-        data_inicio: dataInicio,
+        data_inicio: dataInicio || new Date().toISOString(),
         proxima_renovacao: proximaRenovacao.toISOString(),
         tenant_id: tenant.id
       }).select() as any);
